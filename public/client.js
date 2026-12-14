@@ -371,7 +371,48 @@ function game() {
 function render() {
   if (state.phase === "home") return home()
   if (["wait", "queue"].includes(state.phase)) return roomScreen()
-  main.innerHTML = state.phase === "end" ? endscreen() : game()
+  if (state.phase === "end") {
+    main.innerHTML = endscreen()
+    return
+  }
+  const view = game()
+  if (!main.querySelector(".match")) {
+    main.innerHTML = view
+    return
+  }
+  // Other players' actions must not replace a control during a tap or drag.
+  const parsed = document.createElement("template")
+  parsed.innerHTML = view
+  syncChildren(main, parsed.content)
+}
+function syncChildren(current, next) {
+  const existing = Array.from(current.childNodes)
+  const incoming = Array.from(next.childNodes)
+  for (let i = 0; i < Math.max(existing.length, incoming.length); i++) {
+    const node = existing[i],
+      update = incoming[i]
+    if (!node) {
+      current.append(update)
+      continue
+    }
+    if (!update) {
+      node.remove()
+      continue
+    }
+    if (node.isEqualNode(update)) continue
+    if (node.nodeName !== update.nodeName || node.nodeType !== 1) {
+      node.replaceWith(update)
+      continue
+    }
+    for (const attr of node.getAttributeNames()) {
+      if (!update.hasAttribute(attr)) node.removeAttribute(attr)
+    }
+    for (const attr of update.getAttributeNames()) {
+      if (node.getAttribute(attr) !== update.getAttribute(attr))
+        node.setAttribute(attr, update.getAttribute(attr))
+    }
+    syncChildren(node, update)
+  }
 }
 function send(msg) {
   if (ws.readyState !== WebSocket.OPEN) return toast("连接暂时中断")
@@ -704,6 +745,8 @@ function report() {
       return `<h3>${safe(i ? state.opponent.name : state.players[state.watch].name)} · ${group.reduce((s, x) => s + x.damage, 0)} 伤害</h3>${group.map((u) => `<div class="report">${face(u.id)}<div><b>${units[u.id].name} ${"★".repeat(u.star)}</b><small>承伤 ${u.tanked} · 治疗 ${u.healing}</small><i style="width:${(100 * u.damage) / max}%"></i></div><b>${u.damage}</b></div>`).join("")}`
     })
     .join("")
-  popup("战斗统计 · 第 " + state.round + " 回合", rows)
+  if (dialog.open && dialog.dataset.report)
+    dialog.querySelector(".content").innerHTML = rows
+  else popup("战斗统计 · 第 " + state.round + " 回合", rows)
   dialog.dataset.report = "1"
 }
