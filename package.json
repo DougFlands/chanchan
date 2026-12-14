@@ -1,0 +1,15 @@
+{
+  "name": "star-isles",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.4"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}
