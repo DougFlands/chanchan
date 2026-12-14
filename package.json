@@ -4,12 +4,18 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "dev:cloudflare": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "test:cloudflare": "node --test --test-name-pattern=Cloudflare test/game.test.js"
   },
   "engines": {
-    "node": ">=22.4"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
   }
 }

@@ -534,7 +534,7 @@ function receive(data) {
     toast("投票结果 · " + edicts[data.edict][0] + "：" + edicts[data.edict][1])
 }
 function connect() {
-  ws = new WebSocket(location.origin.replace(/^http/, "ws"))
+  ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/ws")
   const token = sessionStorage.match
   let first = true
   ws.onopen = () => {
