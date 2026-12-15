@@ -1,0 +1,1623 @@
+#world,
+#world canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#world {
+  z-index: 0;
+  isolation: isolate;
+}
+#view {
+  touch-action: none;
+  cursor: grab;
+}
+#view:active {
+  cursor: grabbing;
+}
+#view[data-phase="prep"] {
+  cursor: crosshair;
+}
+#labels,
+.three main,
+.three header,
+.three .home,
+.three .match,
+.three #effects {
+  pointer-events: none;
+}
+.compat #world {
+  display: none;
+}
+.three main {
+  position: relative;
+  z-index: 1;
+}
+.three
+  :is(
+    button,
+    select,
+    input,
+    nav,
+    .joinbox,
+    .trial-panel,
+    .tools,
+    .side,
+    .room,
+    .finish,
+    .choice,
+    .ballot,
+    .shop,
+    .ledger,
+    .damage-dock
+  ) {
+  pointer-events: auto;
+}
+.three #backdrop {
+  display: none;
+}
+.three #world:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #050c27d9, transparent 21%, transparent 81%, #080f2db8),
+    linear-gradient(90deg, #0b173319, transparent 43%, #0b1134dd 85%, #070d29f2);
+}
+.three:has(.room, .finish) #world:after {
+  background: #080f2aaf;
+  backdrop-filter: blur(5px);
+}
+.three header {
+  padding: clamp(13px, 3.5vh, 36px) 3.2vw;
+}
+.three .brand {
+  filter: drop-shadow(0 0 4px #0c1439);
+}
+.three .home {
+  min-height: 100dvh;
+  padding: 74px 5vw 48px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0;
+}
+.three .home .entry {
+  width: clamp(324px, 29.5vw, 446px);
+}
+.three h1 {
+  font-size: clamp(54px, 5.45vw, 88px);
+}
+.three .joinbox {
+  border-radius: 5px 23px 5px 23px;
+  padding: clamp(15px, 3vh, 27px) 7%;
+  background: linear-gradient(170deg, #152650bd, #080e2abd);
+  border: 1px solid #cfaf728c;
+  box-shadow:
+    inset 0 0 0 5px #1017379c,
+    inset 0 0 0 6px #bc905733,
+    0 16px 45px #070b2445;
+}
+.three .joinbox .solo {
+  border: 1px solid #80c1df57;
+  padding: 8px;
+  color: #b7f2fa;
+  background: #2b607436;
+  border-radius: 5px;
+}
+.three .profile {
+  padding-bottom: 9px;
+}
+.three .joinbox .major {
+  min-height: 50px;
+}
+.three .avatar {
+  width: clamp(51px, 5.2vw, 75px);
+}
+.three .live-tag {
+  position: absolute;
+  left: 3.4%;
+  bottom: calc(4% + 92px);
+  color: #d5faff;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 0 1px 4px #03082e;
+  background: linear-gradient(90deg, #0e1b39cc, #0f1e3fb8, transparent);
+  padding: 7px 29px 7px 13px;
+  border-left: 2px solid #72f8ce;
+}
+.live-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #65ffc4;
+  box-shadow: 0 0 9px #63ffca;
+}
+.live-tag span {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #e2dcff;
+}
+.three nav {
+  position: absolute;
+  bottom: 4%;
+  left: 3.4%;
+  background: #071436c4;
+  backdrop-filter: blur(12px);
+  border-radius: 5px 17px 5px 17px;
+  padding: 10px 6px;
+  width: auto;
+}
+.three nav button {
+  min-width: clamp(72px, 7vw, 99px);
+  font-size: 13px;
+  gap: 5px;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.three nav button:first-child {
+  color: #ffe2a2;
+}
+.three nav svg {
+  stroke-width: 1;
+  filter: drop-shadow(0 1px 4px #ffc06466);
+}
+.three nav button:hover {
+  color: #ffeaaf;
+}
+.three .tools button span {
+  display: none;
+}
+.three .tools button {
+  padding: 9px;
+}
+.three .try-link {
+  font-size: 12px;
+  width: 100%;
+  margin-top: 5px;
+  padding: 3px;
+  color: var(--quality);
+}
+.three .catalog article {
+  gap: 13px;
+  align-items: center;
+}
+.three .catalog .portrait {
+  width: 62px;
+}
+.tryout {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 80px 4vw 30px;
+}
+.trial-panel {
+  width: clamp(343px, 28vw, 452px);
+  background: linear-gradient(150deg, #182444e8, #0a1035ea);
+  border: 1px solid #e8c48788;
+  border-radius: 6px 24px 6px 24px;
+  box-shadow:
+    inset 0 0 0 4px #090c2926,
+    inset 0 0 0 5px #ffc66e22,
+    0 18px 44px #0308216b;
+  padding: clamp(16px, 1.85vw, 34px);
+  display: grid;
+  gap: clamp(6px, 1vh, 12px);
+  text-align: left;
+}
+.trial-panel h2 {
+  color: var(--quality);
+  font-size: 30px;
+}
+.trial-panel h2 span {
+  font: 700 16px system-ui;
+  color: #ffd285;
+  padding-left: 8px;
+}
+.trial-top,
+.trial-title,
+.star-select,
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trial-top {
+  justify-content: space-between;
+  color: #d7e5ff;
+  font-size: 13px;
+  margin: -5px 0 0;
+}
+.trial-top button {
+  padding: 4px 0;
+}
+.trial-title .portrait {
+  width: 74px;
+  box-shadow: 0 0 15px #b9deff33;
+  border: 2px solid var(--quality);
+  border-radius: 10px;
+}
+.trial-title small {
+  color: #dce6ff;
+}
+.star-select {
+  gap: 6px;
+  margin-top: 6px;
+}
+.star-select button {
+  flex: 1;
+  letter-spacing: 3px;
+  padding: 5px;
+  border-radius: 4px;
+  color: #ffdda1;
+  background: #152044;
+}
+.star-select .chosen {
+  background: #573e2d;
+  border-color: #ffcc67;
+}
+.trial-panel h3 {
+  font-size: 17px;
+  margin-top: 4px;
+}
+.trial-panel p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d7e5ff;
+}
+.trial-panel .stats {
+  font-size: 13px;
+  padding: 4px 0 9px;
+  border-bottom: 1px solid #96b5df44;
+  color: #bcd3ef;
+}
+.trial-panel .ascend {
+  color: #ffdc83;
+  margin: 4px 0 10px;
+}
+.switcher {
+  position: absolute;
+  bottom: 7dvh;
+  left: 34%;
+  transform: translateX(-50%);
+  background: #08112bcf;
+  color: #ffe3ad;
+  border-radius: 30px;
+  border: 1px solid #d6b77988;
+  gap: 20px;
+  white-space: nowrap;
+  font: 600 17px var(--serif);
+}
+.switcher button {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 4px 17px 8px;
+  font: 26px/1.22 system-ui;
+}
+.three.gaming {
+  --side: clamp(139px, 12.4vw, 193px);
+  --tray: clamp(105px, 15.1dvh, 155px);
+  --band: 36px;
+  --rail: 1.28vw;
+  overflow: hidden;
+  user-select: none;
+}
+.three.gaming #world:after {
+  background:
+    linear-gradient(#06152fc2, transparent 17%, transparent 74%, #080e2ce6),
+    linear-gradient(90deg, #08173277, transparent 19%, transparent 82%, #0c123369);
+}
+.three.gaming header {
+  position: fixed;
+  height: 63px;
+  padding: 0 var(--rail);
+  border: 0;
+  background: none;
+}
+.three.gaming .brand {
+  display: flex;
+  font: 700 18px/1.4 var(--serif);
+}
+.three.gaming .tools {
+  gap: 7px;
+}
+.three.gaming .tools button {
+  padding: 8px;
+  background: #081735cb;
+  border-color: #b7cee473;
+}
+.three.gaming .match {
+  height: 100dvh;
+  margin: 0;
+  max-width: none;
+  padding: 0;
+}
+.three .battle-layout,
+.three .center,
+.three .arena {
+  display: contents;
+}
+.three .reserve {
+  display: none;
+}
+.three .stage,
+.three .duel,
+.three .details,
+.three .ledger,
+.three .shop,
+.three .interlude,
+.damage-dock,
+.three .choice,
+.three .ballot,
+.voted {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  margin: 0;
+}
+.three .stage {
+  top: 0;
+  width: max-content;
+  min-width: 34%;
+  padding: 0 1.6vw;
+  height: clamp(49px, 6.9dvh, 72px);
+  gap: 1.65vw;
+  background: linear-gradient(180deg, #0f1b3b, #0c1d3ceb);
+  border: 1px solid #ceae77bb;
+  border-top: 0;
+  box-shadow:
+    0 8px 34px #04103269,
+    inset 0 -3px #f3cc7b1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 2;
+}
+.three .stage > div {
+  gap: 12px;
+}
+.three .stage small {
+  color: #e2e8ff;
+  font-size: 13px;
+}
+.three .stage b {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+.three .stage strong {
+  color: #72eddf;
+}
+.three .stage .gold {
+  padding: 5px 17px;
+  font-size: 14px;
+  box-shadow: inset 0 0 0 2px #ffeea172;
+}
+.three .stage .chapter {
+  padding: 3px 0;
+  color: #c1d1eb;
+  font-size: 13px;
+}
+.three .duel {
+  top: clamp(53px, 7.58dvh, 80px);
+  width: max-content;
+  text-shadow: 0 2px 5px #000;
+  font-size: 13px;
+  gap: 10px;
+  height: 28px;
+  line-height: 1;
+  color: white;
+  background: linear-gradient(90deg, transparent, #061028b8 9%, #091432cf 90%, transparent);
+  padding: 0 23px;
+  justify-content: center;
+}
+.three .duel .familiar {
+  width: 27px;
+}
+.three .duel span {
+  gap: 6px;
+}
+.three .duel b {
+  color: #a1ffdf;
+}
+.three .duel small {
+  font: italic 700 15px Georgia;
+  color: #ffdd76;
+}
+.three .side {
+  position: absolute;
+  top: clamp(76px, 13dvh, 150px);
+  width: var(--side);
+  max-height: 68dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: none;
+  padding: 0;
+  gap: 0;
+  display: block;
+  background: none;
+  border-radius: 0;
+  color: #fff;
+}
+.three .side.left {
+  left: var(--rail);
+}
+.three .side.right {
+  right: var(--rail);
+}
+.three .side h3,
+.three .right > small {
+  padding-left: 6px;
+  margin-bottom: 6px;
+  display: block;
+  color: #ffecbe;
+  text-shadow:
+    0 1px 4px #091433,
+    0 1px 8px #08142a;
+  font: 700 15px var(--serif);
+}
+.three .side h3 small,
+.three .right > small {
+  font: normal 11px system-ui;
+  color: #eeedff;
+}
+.three .traitlist,
+.three .bag {
+  display: block;
+  background: linear-gradient(105deg, #0b2040ed, #15264bb5);
+  max-height: 40vh;
+  border-radius: 6px;
+  padding: 6px;
+  flex-wrap: wrap;
+  border-left: 2px solid #accfff8a;
+}
+.three .traitlist button {
+  display: flex;
+  width: 100%;
+  border-radius: 3px;
+  font-size: 13px;
+  padding: 6px 4px;
+  gap: 5px;
+  color: #ecf5ff;
+}
+.three .traitlist button.on {
+  background: linear-gradient(90deg, #bd814c9c, #ad803e32);
+  color: #ffe5a5;
+}
+.three .traitlist b {
+  clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%);
+  padding: 2px;
+  background: #455984;
+  color: #e4f1ff;
+}
+.three .traitlist .on b {
+  color: #432913;
+  background: #f7ce73;
+}
+.three .bag {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+}
+.three .bag button {
+  width: 33px;
+  height: 33px;
+  border-radius: 5px;
+}
+.three .ranking {
+  display: grid;
+  gap: clamp(3px, 0.64dvh, 8px);
+}
+.three .ranking .rank {
+  max-width: none;
+  gap: 7px;
+  display: flex;
+  flex-direction: row;
+  padding: 2px 8px 2px 4px;
+  text-align: left;
+  justify-content: start;
+  background: linear-gradient(100deg, #0a173ce8, #0c1c38c7);
+  border: 1px solid #869ac366;
+  border-radius: 24px 5px 5px 24px;
+  height: clamp(39px, 6dvh, 62px);
+}
+.three .ranking .rank.mine {
+  background: linear-gradient(90deg, #196363, #173755de);
+  border-color: #8effdca6;
+  color: #ffefb9;
+}
+.three .ranking .rank .familiar {
+  width: clamp(29px, 4.8dvh, 49px);
+}
+.three .rank strong {
+  margin-left: auto;
+  font-size: 14px;
+}
+.three .ranking .rank i {
+  left: 14%;
+  max-width: 83%;
+  height: 2px;
+}
+.three .ranking .rank b {
+  font-size: clamp(11px, 0.95vw, 14px);
+}
+.three .details {
+  bottom: calc(var(--tray) + var(--band) + 5px);
+  min-height: 24px;
+  text-align: center;
+}
+.three .details .hint,
+.three .detail {
+  background: #091834bd;
+  padding: 5px 12px;
+  width: max-content;
+  border-radius: 14px;
+  color: #e2eaff;
+  box-shadow: 0 2px 11px #0002;
+}
+.three .detail {
+  padding: 4px 7px;
+  border: 1px solid #e1c586aa;
+}
+.three .detail button {
+  padding: 4px 11px;
+}
+.three .ledger {
+  height: var(--band);
+  bottom: var(--tray);
+  width: max-content;
+  min-width: 36%;
+  padding: 0 22px;
+  gap: 18px;
+  font-size: 13px;
+  justify-content: center;
+  background: linear-gradient(#162c4e, #0a1730);
+  border: 1px solid #ad956d;
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+}
+.three .ledger b {
+  font-size: 17px;
+  color: #ffdf7c;
+}
+.three .ledger small {
+  font-size: 12px;
+}
+.three .ledger button {
+  padding: 3px 7px;
+  background: #27426695;
+  border-radius: 5px;
+}
+.three .shop,
+.three .interlude,
+.damage-dock {
+  width: min(85vw, 1120px);
+  max-width: none;
+  bottom: 0;
+  height: var(--tray);
+  padding: 8px 12px 10px;
+  background: linear-gradient(177deg, #152840, #050e24);
+  border-radius: 11px 11px 0 0;
+  border: 1px solid #b3905a;
+  border-bottom: none;
+  box-shadow: 0 0 0 3px #09133393;
+}
+.three .shop {
+  grid-template-columns: 0.91fr repeat(5, 1fr);
+  gap: 7px;
+}
+.three .storetools {
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: 4px;
+}
+.three .storetools button {
+  border-radius: 4px;
+  background: linear-gradient(115deg, #204578, #192d55);
+  border-color: #5585b9a6;
+  padding: 1px;
+  font-size: 14px;
+}
+.three .storetools button:nth-child(2) {
+  background: linear-gradient(110deg, #624626, #31242d);
+  border-color: #cc9159aa;
+}
+.three .storetools .chosen {
+  border-color: #ffdb72;
+}
+.three .offer,
+.three .sold {
+  min-height: 0;
+  height: 100%;
+  border-radius: 4px;
+  border-width: 1px;
+  transition:
+    filter 0.2s,
+    transform 0.2s;
+}
+.three .offer .portrait {
+  top: 35%;
+  transform: translateY(-35%);
+}
+.three .offer > div {
+  padding: 19px 7px 5px;
+  text-align: left;
+  background: linear-gradient(transparent, #0b112694 28%, #0b1227fb 79%);
+  border-bottom: 3px solid var(--quality);
+}
+.three .offer > div b {
+  font-size: 16px;
+  color: #fff4da;
+  letter-spacing: 0.08em;
+}
+.three .offer > div small {
+  font-size: 12px;
+  color: #dde7fa;
+}
+.three .price {
+  font-size: 15px;
+}
+@media (hover: hover) {
+  .three .offer:enabled:hover {
+    transform: translateY(-5px);
+  }
+}
+.three .interlude,
+.damage-dock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(var(--tray) * 0.72);
+  width: fit-content;
+  min-width: 42%;
+  font-size: 14px;
+  color: #deecff;
+}
+.three.gaming:not([data-phase="prep"]) .ledger,
+.three .match:has(.damage-dock) .ledger {
+  bottom: calc(var(--tray) * 0.72);
+}
+.three .damage-dock {
+  width: max-content;
+  min-width: 56%;
+  max-width: 93vw;
+  gap: 2vw;
+  padding: 6px 18px;
+}
+.damage-dock > button,
+.damage-dock > span {
+  white-space: nowrap;
+  flex: none;
+}
+.damage-dock > div {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.damage-dock > button {
+  background: transparent;
+  border: 0;
+  color: #ffe3a0;
+  padding: 2px;
+}
+.damage-dock > div,
+.dmg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dmg-row {
+  flex: none;
+  white-space: nowrap;
+  gap: 7px;
+}
+.dmg-row > div {
+  min-width: clamp(48px, 5vw, 90px);
+  font-size: 12px;
+}
+.dmg-row .portrait {
+  width: clamp(31px, 3vw, 50px);
+  border: 1px solid #9aa5be;
+  border-radius: 50%;
+}
+.dmg-row b {
+  color: #ffc67f;
+  font-size: 13px;
+  margin-left: 5px;
+}
+.dmg-row > div > div {
+  background: #354466;
+  border-radius: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.dmg-row i {
+  display: block;
+  height: 5px;
+  background: linear-gradient(to right, #e58853, #ffe99f);
+}
+.three .damage-dock > span {
+  font-size: 12px;
+  color: #9dcedf;
+}
+.three .ballot {
+  width: min(48vw, 610px);
+  height: auto;
+  top: clamp(90px, 12dvh, 126px);
+  background: linear-gradient(105deg, #0a162fe8, #152444ed);
+  border: 1px solid #bd995e;
+  box-shadow: 0 8px 20px #06122e38;
+  gap: 7px;
+  padding: 8px 0 11px;
+  border-radius: 10px;
+  font: 600 14px var(--serif);
+}
+.three .ballot button {
+  padding: 6px 1px;
+  background: linear-gradient(150deg, #2a436a, #162846);
+  gap: 1px;
+  font: 600 14px/1.5 system-ui;
+}
+.three .ballot small {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.voted {
+  top: clamp(85px, 11.6dvh, 126px);
+  width: max-content;
+  font-size: 12px;
+  color: #ffe7b3;
+  background: #101938cc;
+  border-color: #b69e63ad;
+  padding: 5px 12px;
+  z-index: 1;
+}
+.revote {
+  display: grid;
+  gap: 10px;
+}
+.three .choice {
+  inset: 27% auto auto 50%;
+  width: min(67vw, 735px);
+  height: auto;
+  padding: 20px;
+  gap: 10px;
+  background: linear-gradient(120deg, #132244f2, #0a0e2af5);
+  box-shadow: 0 20px 65px #080b2988;
+  border: 1px solid #dcb27996;
+}
+.three .choice button {
+  min-width: 0;
+}
+@media (max-width: 1120px) and (min-aspect-ratio: 92/100) {
+  .three .home {
+    padding-right: 3.6vw;
+  }
+  .three .home .entry {
+    width: 32vw;
+    min-width: 255px;
+  }
+  .three .wordmark {
+    margin-bottom: 17px;
+  }
+  .three h1 {
+    font-size: 5.7vw;
+  }
+  .three .joinbox {
+    padding: 14px;
+    gap: 11px;
+  }
+  .three .halves button {
+    font-size: 13px;
+    padding: 10px 2px;
+  }
+  .three .profile {
+    gap: 5px;
+  }
+  .three .profile input {
+    font-size: 16px;
+  }
+  .three nav button {
+    min-width: 7.6vw;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .trial-panel {
+    width: 34vw;
+    min-width: 275px;
+    padding: 15px;
+  }
+  .trial-panel p {
+    font-size: 12px;
+  }
+  .three.gaming {
+    --side: 14.3vw;
+    --rail: 1vw;
+  }
+  .three .ranking .rank span:nth-child(2) {
+    display: block;
+  }
+  .three .ranking .rank {
+    gap: 3px;
+  }
+  .three .traitlist button {
+    font-size: 12px;
+  }
+  .three .traitlist small {
+    display: none;
+  }
+  .three .stage .chapter {
+    display: none;
+  }
+  .three .shop {
+    width: 91vw;
+    gap: 5px;
+  }
+  .three .damage-dock {
+    max-width: 97vw;
+    width: max-content;
+  }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 92/100) {
+  .three header {
+    height: 41px;
+    padding: 3px 2.4vw;
+  }
+  .three .tools,
+  .three.gaming .tools {
+    gap: 4px;
+  }
+  .three .tools button,
+  .three.gaming .tools button {
+    padding: 5px;
+  }
+  .three .brand,
+  .three.gaming .brand {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .three .brand small {
+    font-size: 8px;
+  }
+  .three .tools svg {
+    height: 16px;
+    width: 16px;
+  }
+  .three .home {
+    padding-top: 45px;
+    padding-bottom: 10px;
+    min-height: 100dvh;
+  }
+  .three .home .entry {
+    min-width: 215px;
+    width: 31vw;
+  }
+  .three h1 {
+    font-size: min(6vw, 10dvh);
+    line-height: 1.24;
+  }
+  .three .sub {
+    font-size: 12px;
+  }
+  .three .eyebrow {
+    display: none;
+  }
+  .three .wordmark {
+    margin-bottom: 8px;
+  }
+  .three .joinbox {
+    padding: 10px 15px;
+    gap: 6px;
+  }
+  .three .avatar {
+    width: 37px;
+  }
+  .three .avatar i {
+    width: 14px;
+    height: 14px;
+  }
+  .three .profile {
+    padding-bottom: 0;
+  }
+  .three .profile small {
+    display: none;
+  }
+  .three .profile input {
+    font-size: 14px;
+  }
+  .three .joinbox .major {
+    font-size: 16px;
+    min-height: 36px;
+    padding: 6px;
+  }
+  .three .joinbox .halves {
+    gap: 6px;
+  }
+  .three .joinbox .halves button {
+    padding: 6px 1px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .three .joinbox .halves svg {
+    width: 14px;
+  }
+  .three .joinbox .solo {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .three nav {
+    padding: 3px 1px;
+  }
+  .three nav button {
+    font-size: 11px;
+    min-width: 10vw;
+    padding: 4px;
+    gap: 1px;
+  }
+  .three nav svg {
+    width: 17px;
+    height: 17px;
+  }
+  .three .live-tag {
+    bottom: calc(4% + 58px);
+    padding: 3px 10px;
+    font-size: 10px;
+  }
+  .three .tryout {
+    padding: 45px 3vw 5px;
+  }
+  .three .trial-panel {
+    width: 35vw;
+    min-width: 224px;
+    gap: 2px;
+    padding: 10px 13px;
+    border-radius: 9px;
+  }
+  .trial-top button {
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .trial-title h2 {
+    font-size: 17px;
+  }
+  .trial-title small {
+    font-size: 11px;
+  }
+  .trial-title .portrait {
+    width: 37px;
+  }
+  .star-select button {
+    padding: 1px;
+    font-size: 12px;
+  }
+  .trial-panel .stats,
+  .trial-panel p {
+    font-size: 10.5px;
+    line-height: 1.4;
+    padding: 1px 0;
+  }
+  .trial-panel .ascend {
+    margin: 2px 0;
+  }
+  .trial-panel h3 {
+    font-size: 12px;
+    margin: 0;
+  }
+  .trial-panel .halves button {
+    padding: 4px 0;
+    font-size: 12px;
+  }
+  .switcher {
+    font-size: 13px;
+    bottom: 4dvh;
+  }
+  .switcher button {
+    font-size: 20px;
+  }
+  .three.gaming {
+    --tray: 19dvh;
+    --band: 24px;
+    --side: 13.6vw;
+    --rail: 1vw;
+  }
+  .three.gaming header {
+    height: 37px;
+  }
+  .three .stage {
+    min-width: 38%;
+    height: 36px;
+    gap: 16px;
+    padding: 0 13px;
+    border-radius: 0 0 12px 12px;
+  }
+  .three .stage .gold {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  .three .stage small,
+  .three .stage b {
+    font-size: 11px;
+  }
+  .three .stage > div {
+    gap: 5px;
+  }
+  .three .stage .chapter,
+  .three .duel,
+  .three .details .hint,
+  .three .side h3,
+  .three .side > small,
+  .three .rank small,
+  .three .traitlist small,
+  .three .ledger span {
+    display: none;
+  }
+  .three .side {
+    top: 12dvh;
+    max-height: 65dvh;
+  }
+  .three .left {
+    width: 12vw;
+  }
+  .three .right {
+    width: 13.8vw;
+  }
+  .three .traitlist {
+    display: block;
+    margin-bottom: 4px;
+    max-height: 35dvh;
+  }
+  .three .traitlist,
+  .three .bag {
+    padding: 3px;
+    gap: 2px;
+  }
+  .three .traitlist button {
+    padding: 2px 2px;
+    font-size: 11px;
+    gap: 4px;
+    margin: 0;
+  }
+  .three .traitlist b {
+    min-width: 17px;
+  }
+  .three .bag button {
+    width: 23px;
+    height: 23px;
+    font-size: 13px;
+  }
+  .three .ranking {
+    gap: 2px;
+  }
+  .three .ranking .rank {
+    height: 7.2dvh;
+    padding: 1px 4px;
+    gap: 3px;
+  }
+  .three .ranking .rank .familiar {
+    width: 5.9dvh;
+  }
+  .three .rank strong {
+    font-size: 10px;
+  }
+  .three .ranking .rank b {
+    font-size: 10px;
+  }
+  .three .shop {
+    width: 84%;
+    padding: 4px 5px;
+    gap: 4px;
+  }
+  .three .storetools {
+    display: grid;
+    gap: 2px;
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .three .storetools button {
+    font-size: 10px;
+    padding: 0;
+    gap: 3px;
+  }
+  .three .storetools small,
+  .three .price,
+  .three .owned {
+    font-size: 10px;
+  }
+  .three .storetools svg {
+    width: 11px;
+  }
+  .three .offer > div {
+    padding: 10px 3px 1px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.1;
+  }
+  .three .offer > div b {
+    font-size: 11px;
+  }
+  .three .offer > div small {
+    font-size: 9px;
+  }
+  .three .ledger {
+    padding: 0 14px;
+    gap: 7px;
+    font-size: 10px;
+  }
+  .three .ledger small,
+  .three .ledger button {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .three .ledger b {
+    font-size: 12px;
+  }
+  .three .ballot {
+    top: 42px;
+    gap: 2px;
+    padding: 2px 0 5px;
+    width: 53vw;
+    font-size: 10px;
+  }
+  .three .ballot button {
+    padding: 2px 0;
+    font-size: 11px;
+  }
+  .three .ballot small {
+    font-size: 9px;
+  }
+  .voted {
+    top: 38px;
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+  .three .detail {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  .three .choice {
+    top: 21%;
+    padding: 10px;
+    width: 68vw;
+    gap: 4px;
+  }
+  .three .choice h2 {
+    font-size: 16px;
+  }
+  .three .courses button {
+    min-height: 85px;
+    padding: 3px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .three .draft button {
+    font-size: 10px;
+    gap: 2px;
+    padding: 1px;
+  }
+  .three .choice small {
+    font-size: 10px;
+  }
+  .three .damage-dock {
+    padding: 2px 8px;
+    gap: 8px;
+  }
+  .damage-dock > button,
+  .three .damage-dock > span,
+  .three .dmg-row > div,
+  .dmg-row b {
+    font-size: 10px;
+  }
+  .dmg-row .portrait {
+    width: 23px;
+  }
+  .dmg-row {
+    gap: 2px;
+  }
+}
+@media (max-aspect-ratio: 92/100) {
+  .three header,
+  .three.gaming header {
+    height: 51px;
+    padding: 4px 3.1vw;
+  }
+  .three .brand,
+  .three.gaming .brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .three .tools button,
+  .three.gaming .tools button {
+    padding: 6px;
+  }
+  .three .tools {
+    gap: 4px;
+  }
+  .three .online {
+    display: none;
+  }
+  .three #world:after {
+    background: linear-gradient(#081436a3, transparent 26%, #08112e33 38%, #0a1435f5 68%);
+  }
+  .three .home {
+    padding: clamp(240px, 40dvh, 550px) 12px 14px;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 100dvh;
+  }
+  .three .home .entry {
+    width: min(425px, 96%);
+  }
+  .three h1 {
+    font-size: clamp(40px, 6.2dvh, 61px);
+    line-height: 1.32;
+  }
+  .three .wordmark {
+    margin: 0 0 11px;
+  }
+  .three .eyebrow,
+  .three .live-tag {
+    display: none;
+  }
+  .three .sub {
+    font-size: 14px;
+  }
+  .three .joinbox {
+    padding: 14px 19px;
+    gap: 9px;
+  }
+  .three .profile {
+    padding-bottom: 4px;
+  }
+  .three .avatar {
+    width: 46px;
+  }
+  .three .joinbox .major {
+    min-height: 0;
+    font-size: 17px;
+    padding: 9px;
+  }
+  .three .halves button {
+    font-size: 13px;
+    padding: 8px 2px;
+  }
+  .three .joinbox .solo {
+    padding: 4px;
+    font-size: 13px;
+  }
+  .three nav {
+    position: static;
+    width: min(420px, 98%);
+    padding: 5px 1px;
+    border-radius: 14px;
+  }
+  .three nav button {
+    min-width: 0;
+    font-size: 11px;
+    padding: 4px 1px;
+    gap: 4px;
+  }
+  .three nav svg {
+    width: 20px;
+    height: 20px;
+  }
+  .three .tryout {
+    padding: 44dvh 3vw 12px;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+  }
+  .trial-panel {
+    width: min(440px, 99%);
+    padding: 13px 18px;
+    gap: 4px;
+  }
+  .trial-title .portrait {
+    width: 47px;
+  }
+  .trial-title h2 {
+    font-size: 22px;
+  }
+  .trial-title small,
+  .trial-panel p,
+  .trial-panel .stats {
+    font-size: 12px;
+  }
+  .trial-panel .stats {
+    padding: 3px 0;
+  }
+  .trial-panel h3 {
+    font-size: 15px;
+    margin: 0;
+  }
+  .star-select button {
+    font-size: 13px;
+    padding: 3px;
+  }
+  .trial-panel .ascend {
+    margin: 1px 0;
+  }
+  .switcher {
+    top: 51px;
+    left: 50%;
+    bottom: auto;
+    font-size: 12px;
+    gap: 8px;
+  }
+  .switcher button {
+    font-size: 22px;
+    padding: 3px 16px;
+  }
+  .three.gaming {
+    --band: 31px;
+    --tray: clamp(113px, 16.7dvh, 167px);
+    --rail: 2vw;
+  }
+  .three.gaming header {
+    height: 41px;
+  }
+  .three.gaming header .brand small,
+  .three .chapter,
+  .three .duel,
+  .three .side h3,
+  .three .side > small,
+  .three .boonlist,
+  .three .traitlist small,
+  .three .ledger span {
+    display: none;
+  }
+  .three .stage {
+    top: 41px;
+    gap: 10px;
+    width: max-content;
+    padding: 0 16px;
+    border-radius: 20px;
+    height: 36px;
+  }
+  .three .stage small,
+  .three .stage b,
+  .three .stage .gold {
+    font-size: 12px;
+  }
+  .three .stage .gold {
+    padding: 4px 12px;
+  }
+  .three .stage > div {
+    gap: 7px;
+  }
+  .three .right {
+    top: 84px;
+    width: 96%;
+    overflow: visible;
+  }
+  .three .ranking {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    margin: 0;
+  }
+  .three .ranking .rank {
+    height: 43px;
+    padding: 2px 0;
+    gap: 0;
+    width: 12%;
+    border-radius: 9px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .three .rank span:nth-child(2),
+  .three .rank i {
+    display: none;
+  }
+  .three .ranking .rank strong {
+    font-size: 10px;
+    margin: 0;
+  }
+  .three .ranking .rank .familiar {
+    width: 26px;
+  }
+  .three .left {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+    top: auto;
+    bottom: calc(var(--tray) + var(--band) + 6px);
+    width: 96vw;
+    overflow: auto;
+    min-height: 34px;
+  }
+  .three .traitlist,
+  .three .bag {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 3px;
+    padding: 3px;
+    margin: 0;
+    flex-wrap: nowrap;
+    border-radius: 6px;
+  }
+  .three .bag {
+    order: -1;
+  }
+  .three .bag button {
+    width: 29px;
+    height: 29px;
+    font-size: 16px;
+  }
+  .three .traitlist button {
+    margin: 0;
+    padding: 2px 4px;
+    font-size: 11px;
+    width: auto;
+    gap: 4px;
+  }
+  .three .traitlist b {
+    min-width: 18px;
+  }
+  .three .shop {
+    width: 99%;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: 1fr 31px;
+    gap: 3px;
+    padding: 4px;
+  }
+  .three .storetools {
+    grid-column: 1/-1;
+    grid-row: 2;
+    display: flex;
+  }
+  .three .storetools button {
+    font-size: 12px;
+    flex: 1;
+  }
+  .three .offer > div {
+    padding: 11px 0 2px;
+    text-align: center;
+  }
+  .three .offer > div b {
+    font-size: 11px;
+  }
+  .three .offer > div small {
+    font-size: 9px;
+  }
+  .three .offer .portrait {
+    top: 0;
+    transform: none;
+  }
+  .three .price {
+    font-size: 11px;
+  }
+  .three .ledger {
+    width: max-content;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .three .ledger button {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  .three .ledger b {
+    font-size: 13px;
+  }
+  .three .ledger small {
+    font-size: 10px;
+  }
+  .three .details {
+    bottom: calc(var(--tray) + var(--band) + 48px);
+    font-size: 10px;
+  }
+  .three .detail {
+    gap: 5px;
+    padding: 2px 5px;
+    max-width: 98vw;
+  }
+  .three .detail button {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+  .three .choice {
+    width: 96vw;
+    padding: 10px;
+    top: 29%;
+  }
+  .three .ballot {
+    top: 135px;
+    width: min(92%, 510px);
+    font-size: 11px;
+    padding: 6px 0;
+    gap: 4px;
+  }
+  .three .ballot > div {
+    padding: 0 5px;
+    gap: 4px;
+  }
+  .three .ballot button {
+    padding: 2px 0;
+    font-size: 11px;
+  }
+  .three .ballot small {
+    font-size: 9px;
+  }
+  .voted {
+    top: 135px;
+    padding: 3px 7px;
+  }
+  .three .damage-dock {
+    width: 97%;
+    gap: 10px;
+    padding: 4px 8px;
+  }
+  .three .damage-dock > span {
+    display: none;
+  }
+  .damage-dock > div {
+    gap: 6px;
+    flex: 1;
+    overflow: auto;
+  }
+  .damage-dock > button {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .dmg-row {
+    gap: 3px;
+    flex-direction: column;
+    text-align: center;
+  }
+  .dmg-row b {
+    margin: 0;
+    display: block;
+    font-size: 11px;
+  }
+  .dmg-row > div {
+    font-size: 10px;
+    width: max-content;
+  }
+  .dmg-row .portrait {
+    width: 27px;
+  }
+}
+.three .target-count {
+  color: #9cefff;
+}
+.trial-top {
+  gap: 4px;
+}
+@media (max-height: 730px) and (max-aspect-ratio: 92/100) {
+  .three .tryout {
+    padding: 39dvh 2vw 5px;
+  }
+  .three .trial-panel {
+    gap: 2px;
+    padding: 8px 14px;
+  }
+  .trial-title .portrait {
+    width: 35px;
+  }
+  .trial-title h2 {
+    font-size: 17px;
+  }
+  .trial-title small,
+  .trial-panel p,
+  .trial-panel .stats {
+    font-size: 11px;
+    line-height: 1.36;
+  }
+  .trial-panel .halves button {
+    padding: 6px 0;
+  }
+  .trial-panel h3 {
+    font-size: 13px;
+  }
+}

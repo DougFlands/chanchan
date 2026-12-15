@@ -59,6 +59,59 @@ export function sound(notes, enabled) {
     osc.stop(start + 0.5)
   })
 }
+// Keep only the two most prominent gestures on a busy tick. The attack
+// envelope follows the projectile's arrival, including slow-motion practice.
+export function attackSound(cues, enabled) {
+  if (!enabled || !context || context.state === "closed" || !cues.length) return
+  const t = context.currentTime
+  const tone = (offset, hz, end, duration, level, type = "sine") => {
+    const start = t + offset,
+      osc = context.createOscillator(),
+      gain = context.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(hz, start)
+    osc.frequency.exponentialRampToValueAtTime(end, start + duration * 0.75)
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(level, start + 0.012)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+    osc.connect(gain).connect(context.destination)
+    osc.start(start)
+    osc.stop(start + duration)
+  }
+  const priority = (c) =>
+    Number(c.cast) * 12 + c.star + units[c.id].cost + (c.crit ? 3 : 0)
+  for (const cue of cues
+    .sort((a, b) => priority(b) - priority(a))
+    .slice(0, 2)) {
+    const { id, star, cast, hit, crit } = cue
+    const u = units[id]
+    const key =
+      196 *
+      2 **
+        (([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][u.clan] + [0, 7, 12][id % 3]) /
+          12)
+    const volume = cast ? 0.046 : crit ? 0.035 : 0.024
+    if (u.range === 1) {
+      tone(0.034, 340 + id * 3, 64, 0.135, volume * 0.68, "triangle")
+      tone(hit, crit ? 240 : 147, 41, cast ? 0.28 : 0.17, volume * 1.72)
+    } else {
+      tone(
+        0.029,
+        key * 0.7,
+        key * (u.motion === "fall" ? 0.42 : 1.72),
+        hit,
+        volume * 0.7,
+        "triangle",
+      )
+      tone(hit, key * 1.5, key * 0.75, 0.24, volume)
+    }
+    if (cast) {
+      tone(hit, key, key, 0.44, volume * 0.55)
+      tone(hit + 0.05, key * 1.5, key * 1.5, 0.32, volume * 0.6)
+      if (star === 3) tone(hit + 0.15, key * 2, key * 2, 0.51, volume * 0.54)
+    }
+  }
+}
 const reduce = matchMedia("(prefers-reduced-motion: reduce)")
 function spark(parent, x, y, color, kind = "mote") {
   const s = document.createElement("span")

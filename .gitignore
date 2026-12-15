@@ -7,3 +7,7 @@ node_modules/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+public/realm.js
+
+Star-Isles-3D.html

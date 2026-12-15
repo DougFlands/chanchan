@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "star-isles-chanchan",
+  "name": "chanchan",
   "main": "worker.js",
+  "build": { "command": "npm run build", "watch_dir": "scene" },
   "compatibility_date": "2026-05-01",
   "workers_dev": true,
   "preview_urls": false,

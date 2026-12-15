@@ -290,7 +290,7 @@ function prepare(r) {
   r.ticks = r.round === 1 || [2, 6, 10].includes(r.round) ? 80 : 60
   for (const p of playing(r)) if (p.bot || p.offline) automate(r, p)
 }
-function encounter(round) {
+export function encounter(round) {
   const count = round === 1 ? 2 : round === 5 ? 4 : 6
   return {
     name: { 1: "迷路的书灵", 5: "守门石像", 9: "钟楼幻影" }[round],

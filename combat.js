@@ -74,6 +74,7 @@ function team(p, side) {
         range: base.range,
         stun: 0,
         marked: false,
+        attacks: 0,
         damage: 0,
         healing: 0,
         tanked: 0,
@@ -89,6 +90,183 @@ export function battle(a, b) {
     winner: null,
   }
 }
+function restore(f, u, ally, amount, cast) {
+  const heal = Math.min(ally.max - ally.hp, Math.round(amount))
+  ally.hp += heal
+  u.healing += heal
+  if (heal || cast)
+    f.events.push({
+      from: u.pos,
+      to: ally.pos,
+      source: u.key,
+      target: ally.key,
+      heal,
+      cast,
+    })
+}
+function basic(f, u, v, foes, allies, hit, rng) {
+  const pattern = units[u.id].pattern
+  const crit = rng() * 100 < u.mod.crit
+  const power = u.atk * (crit ? 1.65 : 1)
+  const strike = (target, n = 1, order = 0) =>
+    hit(target, power * n, { crit, order })
+  u.attacks++
+  switch (pattern) {
+    case "splash":
+      strike(v, 0.85)
+      for (const x of foes
+        .filter((x) => distance(v.pos, x.pos) === 1)
+        .slice(0, 2))
+        strike(x, 0.3, 1)
+      break
+    case "shell":
+      u.shield += Math.round(u.atk * 0.2)
+      strike(v, 0.9)
+      break
+    case "sweep": {
+      strike(v, 0.85)
+      const next = foes.find((x) => x !== v && distance(u.pos, x.pos) === 1)
+      if (next) strike(next, 0.45, 1)
+      break
+    }
+    case "twin":
+    case "scatter":
+      for (let i = 0; i < (pattern === "twin" ? 2 : 3); i++)
+        strike(v, pattern === "twin" ? 0.53 : 0.36, i)
+      break
+    case "spark":
+      strike(v)
+      if (u.attacks % 3 === 0) strike(v, 0.48, 1)
+      break
+    case "drain":
+      strike(v, 0.95)
+      break
+    case "balm":
+      restore(
+        f,
+        u,
+        allies.sort((a, b) => a.hp / a.max - b.hp / b.max)[0],
+        u.atk * 0.28,
+        false,
+      )
+      strike(v, 0.85)
+      break
+    case "crush":
+      strike(v, u.attacks % 3 === 0 ? 1.5 : 0.88)
+      break
+    case "seek":
+      strike(
+        foes
+          .filter((x) => distance(u.pos, x.pos) <= u.range)
+          .sort((a, b) => a.hp - b.hp)[0],
+      )
+      break
+    case "fork":
+      strike(v, 0.84)
+      if (foes[1]) strike(foes[1], 0.38, 1)
+      break
+    case "focus":
+      strike(v, 0.9)
+      break
+    case "hunt":
+      strike(v, v.hp < v.max / 2 ? 1.28 : 1)
+      break
+    case "thrust": {
+      strike(v)
+      // Compare directions in doubled hex coordinates. An oblique shot
+      // continues through the adjacent hex most closely aligned with its path.
+      const x = (p) => (p % 7) * 2 + (Math.floor(p / 7) % 2)
+      const y = (p) => Math.floor(p / 7)
+      const dot = (p) =>
+        (x(v.pos) - x(u.pos)) * (x(p) - x(v.pos)) +
+        3 * (y(v.pos) - y(u.pos)) * (y(p) - y(v.pos))
+      const best = Math.max(...adjacent[v.pos].map(dot))
+      const rear = foes.find(
+        (a) => distance(a.pos, v.pos) === 1 && dot(a.pos) === best && best > 0,
+      )
+      if (rear) strike(rear, 0.5, 1)
+      break
+    }
+    case "tide":
+      if (u.attacks % 3 === 0)
+        for (const a of allies) a.shield += Math.round(0.12 * u.atk)
+      strike(v, 0.92)
+      break
+    case "pulse":
+      strike(v)
+      if (u.attacks % 4 === 0) for (const a of foes.slice(1)) strike(a, 0.18, 1)
+      break
+    default:
+      throw Error("Unknown attack pattern: " + pattern)
+  }
+  if (u.attacks % 3 !== 0) return
+  const weakest = allies.reduce((a, b) =>
+    a.hp / a.max <= b.hp / b.max ? a : b,
+  )
+  const mana = (a, n) => {
+    a.mana = Math.min(units[a.id].mana, a.mana + n)
+  }
+  switch (units[u.id].clan) {
+    case 0:
+      strike(v, 0.36, 3)
+      break
+    case 1:
+      restore(f, u, u, u.max * 0.03, false)
+      break
+    case 2:
+      mana(u, 14)
+      break
+    case 3:
+      u.shield += Math.round(u.atk * 0.45)
+      break
+    case 4:
+      strike(foes.at(-1), 0.32, 3)
+      break
+    case 5:
+      restore(f, u, weakest, u.atk * 0.4, false)
+      break
+    case 6:
+      for (const a of allies) mana(a, 3)
+      break
+    case 7:
+      weakest.shield += Math.round(u.atk * 0.5)
+      break
+    case 8:
+      strike(
+        foes.reduce((a, b) => (a.hp <= b.hp ? a : b)),
+        0.3,
+        3,
+      )
+      break
+    case 9:
+      for (const a of allies) a.shield += Math.round(u.atk * 0.09)
+      break
+  }
+}
+
+// Three-star spell bonuses scale by shop cost. Bonus hits never repeat control effects.
+function ascend(u, v, foes, hit) {
+  const extra = (target, n) =>
+    hit(target, n * u.atk, { ascended: true, order: 2 })
+  switch (units[u.id].cost) {
+    case 1:
+      extra(v, 0.65)
+      break
+    case 2:
+      u.shield += Math.round(0.09 * u.max)
+      break
+    case 3:
+      extra(foes.find((x) => x !== v) ?? v, 1.25)
+      break
+    case 4:
+      for (const target of foes.slice(0, 3)) extra(target, 0.9)
+      break
+    case 5:
+      for (const target of foes) extra(target, 1.65)
+      break
+  }
+}
+
 export function step(f, rng = Math.random) {
   if (f.winner !== null) return
   f.tick++
@@ -114,24 +292,25 @@ export function step(f, rng = Math.random) {
       continue
     }
     const cast = u.mana >= base.mana
-    const hit = (target, value) => hits.push({ u, target, value, cast })
+    const hit = (target, value, meta = {}) =>
+      hits.push({ u, target, value, cast, ...meta })
+    const allies = alive.filter((x) => x.side === u.side)
     if (!cast) {
-      u.mana = Math.min(base.mana, u.mana + 25)
-      hit(v, u.atk * (rng() * 100 < u.mod.crit ? 1.65 : 1))
+      u.mana = Math.min(
+        base.mana,
+        u.mana + (base.pattern === "focus" ? 31 : 25),
+      )
+      basic(f, u, v, foes, allies, hit, rng)
       continue
     }
     u.mana = 0
-    const allies = alive.filter((x) => x.side === u.side)
     const value = Math.round(
       ((u.atk * base.power) / 100) * (1 + u.mod.power / 100),
     )
     switch (base.effect) {
       case "heal": {
         const ally = allies.sort((x, y) => x.hp / x.max - y.hp / y.max)[0]
-        const healed = Math.min(ally.max - ally.hp, value)
-        ally.hp += healed
-        u.healing += healed
-        f.events.push({ from: u.pos, to: ally.pos, heal: healed, cast: true })
+        restore(f, u, ally, value, true)
         hit(v, value / 2)
         break
       }
@@ -159,16 +338,25 @@ export function step(f, rng = Math.random) {
         hit(v, value)
         break
       case "volley":
-        hit(v, value * 3)
+        for (let order = 0; order < 3; order++) hit(v, value, { order })
         break
       default:
         hit(v, value)
     }
+    if (u.star === 3) ascend(u, v, foes, hit)
   }
   // Resolve life steal together so mutual knockouts do not depend on iteration order.
   const changes = new Map(alive.map((u) => [u, 0]))
-  for (const { u, target: v, value, cast } of hits) {
-    const effect = cast ? units[u.id].effect : null
+  for (const {
+    u,
+    target: v,
+    value,
+    cast,
+    order = 0,
+    crit = false,
+    ascended = false,
+  } of hits) {
+    const effect = cast && !ascended ? units[u.id].effect : null
     const amount = Math.max(
       1,
       Math.round(
@@ -182,7 +370,13 @@ export function step(f, rng = Math.random) {
       u,
       changes.get(u) +
         Math.round(
-          ((amount - shield) * (u.mod.drain + (effect === "siphon" ? 65 : 0))) /
+          ((amount - shield) *
+            (u.mod.drain +
+              (effect === "siphon"
+                ? 65
+                : !cast && units[u.id].pattern === "drain"
+                  ? 16
+                  : 0))) /
             100,
         ),
     )
@@ -190,7 +384,18 @@ export function step(f, rng = Math.random) {
     v.tanked += amount
     if (effect === "freeze") v.stun = 2
     if (effect === "mark") v.marked = true
-    f.events.push({ from: u.pos, to: v.pos, cast, amount })
+    f.events.push({
+      from: u.pos,
+      to: v.pos,
+      source: u.key,
+      target: v.key,
+      cast,
+      amount,
+      crit,
+      order,
+      ascended,
+      absorbed: shield,
+    })
   }
   for (const [u, n] of changes) u.hp = Math.min(u.max, Math.max(0, u.hp + n))
   const scores = [0, 1].map((i) =>

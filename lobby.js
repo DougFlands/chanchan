@@ -1,4 +1,4 @@
-import { room, player, start, tick, surrender, act } from "./game.js"
+import { room, player, start, tick, surrender, act, encounter } from "./game.js"
 import { pets, styles } from "./public/units.js"
 
 const waiting = (r) => ["wait", "queue"].includes(r.phase)
@@ -49,6 +49,8 @@ function view(r, p) {
   return {
     ...head,
     pve: r.pve,
+    preview:
+      r.pve && r.phase === "prep" && !scout ? encounter(r.round).board : null,
     watch,
     board: who.board,
     bag: who.bag,

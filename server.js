@@ -1,3 +1,4 @@
+import "./build.mjs"
 import { createServer } from "node:http"
 import { readFileSync } from "node:fs"
 import { WebSocketServer } from "ws"
@@ -8,6 +9,8 @@ for (const path of [
   "index.html",
   "style.css",
   "client.js",
+  "realm.js",
+  "scene.css",
   "art.js",
   "units.js",
   "academy.png",

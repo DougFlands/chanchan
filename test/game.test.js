@@ -106,6 +106,11 @@ function lobbyTests(getOrigin) {
       (await fetch(origin + "/academy.png", { method: "HEAD" })).status,
       200,
     )
+    for (const file of ["realm.js", "scene.css"]) {
+      const asset = await fetch(origin + "/" + file)
+      assert.equal(asset.status, 200)
+      assert.match(asset.headers.get("content-type"), /javascript|css/)
+    }
     assert.equal(await (await fetch(origin + "/healthz")).text(), "ok")
     assert.equal((await fetch(origin + "/server.js")).status, 404)
   })
@@ -132,6 +137,8 @@ function lobbyTests(getOrigin) {
     assert.equal(p.me, 0)
     assert.equal(q.me, 1)
     assert.equal(q.players.length, 2)
+    assert.equal(p.preview.length, 2)
+    assert.deepEqual(p.preview, q.preview)
     a.send("buy", { i: 0 })
     const u = await a.next((x) => x.board?.length)
     assert.ok(u.gold < 10)
@@ -160,6 +167,14 @@ function lobbyTests(getOrigin) {
     assert.deepEqual(battles[0].fight.fighters, battles[1].fight.fighters)
     const y = await a.next((d) => d.phase === "battle" && d.fight.events.length)
     assert.ok(y.fight.fighters.some((u) => u.hp < u.max || u.shield))
+    const z = await c.next(
+      (d) => d.phase === "battle" && d.fight.tick === y.fight.tick,
+    )
+    assert.deepEqual(z.fight.events, y.fight.events)
+    for (const event of y.fight.events) {
+      assert.ok(y.fight.fighters.some((u) => u.key === event.source))
+      assert.ok(y.fight.fighters.some((u) => u.key === event.target))
+    }
     c.send("leave")
     const end = await a.next("end")
     assert.deepEqual(

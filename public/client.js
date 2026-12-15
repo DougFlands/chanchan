@@ -4,10 +4,15 @@ import {
   pet,
   rarity,
   sound,
+  attackSound,
   ceremony,
   animateFight,
 } from "./art.js"
 import {
+  patterns,
+  ascension,
+  awakening,
+  thirdHit,
   edicts,
   units,
   clans,
@@ -30,6 +35,7 @@ import {
   recipe,
   sellValue,
 } from "./units.js"
+import { Realm } from "./realm.js"
 const $ = (sel) => document.querySelector(sel)
 const main = $("main"),
   dialog = $("dialog")
@@ -58,8 +64,41 @@ let state = {},
   attempts = 0,
   archiveFilter = "all",
   costFilter = 0
+let world,
+  trialId = 17,
+  trialStar = 1,
+  multiTarget = false
+try {
+  world = new Realm(
+    (op, i, to) => {
+      if (op === "inspect") {
+        if (state.phase === "home") return trial(i)
+        const u = units[i]
+        return popup(
+          u.name,
+          "<article>" + face(u.id) + "<p>" + description(u) + "</p></article>",
+        )
+      }
+      if (!canPlay()) return
+      if (op === "place") return place(i)
+      if (op === "move") {
+        selected = gear = null
+        send({ op, i, to })
+        render()
+      }
+    },
+    (cues) => attackSound(cues, music),
+  )
+  document.body.classList.add("three")
+  world.home()
+} catch (error) {
+  console.warn("无法启动 WebGL 2，使用兼容棋盘", error)
+  document.body.classList.add("compat")
+}
 const emotions = ["✦ 加油！", "♡ 幸会", "好棋！", "再来！"]
-const invite = new URLSearchParams(location.search).get("room")
+// Injected only when bundling the standalone, file:// practice edition.
+const offline = typeof createPracticeSocket === "function"
+const invite = !offline && new URLSearchParams(location.search).get("room")
 let offered = false
 const iButton = (id, label, svg = id) =>
   `<button data-op="${id}" class="plain" title="${label}" aria-label="${label}">${icon(svg)}<span>${label}</span></button>`
@@ -69,10 +108,11 @@ function header() {
   $("header").innerHTML =
     `<div class="brand">${icon("compass", 31)}<div>${game ? "星岛棋旅" : "星钟学院"}<small>${game ? "STAR ISLES" : "SEASON 01"}</small></div></div>
  <div class="tools">
+ ${world ? iButton("resetView", "复位视角", "compass") : ""}
  ${game ? iButton("atlas", "图鉴", "cards") : ""}
  ${iButton("music", music ? "关闭音效" : "打开音效", music ? "sound" : "mute")}
  ${iButton("help", "玩法说明")}
- ${game ? iButton("exit", "退出", "leave") : '<small class="online"><i></i> 在线</small>'}
+ ${game ? iButton("exit", "退出", "leave") : '<small class="online"><i></i> ' + (offline ? "离线试玩" : "在线") + "</small>"}
  </div>`
 }
 function toast(msg) {
@@ -87,7 +127,11 @@ function popup(title, content, wide = false) {
   if (!dialog.open) dialog.showModal()
 }
 function home() {
+  world?.home()
+  document.body.classList.remove("trying")
+  if (!world) toast("当前设备无法启动 WebGL 2，已启用兼容棋盘")
   main.innerHTML = `<div class="home">
+ ${world ? '<div class="live-tag"><i></i> 实战演示 <span>拖动旋转 · 滚轮缩放</span></div>' : ""}
  <div class="entry">
  <div class="wordmark"><div class="eyebrow">✦　 S T A R　 I S L E S　 ✦</div>
  <h1>星岛棋旅</h1><div class="sub">失落的第十三响</div></div>
@@ -96,15 +140,43 @@ function home() {
  <button class="avatar" aria-label="更换小小英雄" data-op="wardrobe">${pet(avatar)}<i>${icon("edit", 13)}</i></button>
  <label><small>见习生昵称</small><input id="name" maxlength="12" value="${safe(nickname)}" placeholder="输入昵称" autocomplete="off"></label>
  <button class="pencil" aria-label="修改昵称" data-op="edit">${icon("edit", 16)}</button></div>
+ ${
+   offline
+     ? `<button class="gold major" data-op="bot">${icon("duel", 22)} 单人练习</button><small>离线试玩 · 对战七名电脑学员</small>`
+     : `
  <button class="gold major" data-op="queue">${icon("duel", 22)} 快速匹配<small>8 人</small></button>
  <div class="halves"><button data-op="create">${icon("plus")} 创建房间</button><button data-op="joinBox">${icon("join")} 加入房间</button></div>
- <button class="plain solo" data-op="bot">✧　单人练习　${icon("arrow", 15)}</button>
+ <button class="plain solo" data-op="bot">✧　单人练习　${icon("arrow", 15)}</button>`
+ }
  </section></div>
- <nav>${iButton("atlas", "棋子图鉴", "cards")}${iButton("story", "赛季故事", "book")}${iButton("wardrobe", "小小英雄", "star")}${iButton("records", "对局记录", "trophy")}</nav></div>`
+ <nav>${world ? iButton("trial", "棋子试演", "duel") : ""}${iButton("atlas", "棋子图鉴", "cards")}${iButton("story", "赛季故事", "book")}${iButton("wardrobe", "小小英雄", "star")}${iButton("records", "对局记录", "trophy")}</nav></div>`
   if (invite && !offered && /^\d{6}$/.test(invite)) {
     offered = true
     joinBox(invite)
   }
+}
+function trial(id = trialId, star = trialStar) {
+  if (!world || state.phase !== "home") return
+  remember()
+  dialog.close()
+  trialId = id
+  trialStar = star
+  world.trial(id, star, multiTarget)
+  document.body.classList.add("trying")
+  const u = units[id]
+  main.innerHTML = `<div class="tryout">
+  <section class="trial-panel" style="--quality:${rarity[u.cost]}">
+    <div class="trial-top"><button class="plain" data-op="return">‹　大厅</button><button class="plain target-count" data-op="targets">${multiTarget ? "切换单靶" : "切换多靶"}</button><button class="plain" data-op="atlas">${icon("cards", 16)} 全部棋子</button></div>
+    <div class="trial-title">${face(id)}<div><small>${clans[u.clan]}　·　${roles[u.role]}</small>
+    <h2>${u.name} <span>${icon("coin", 16)} ${u.cost}</span></h2></div></div>
+    <div class="star-select">${[1, 2, 3].map((i) => `<button data-star="${i}" class="${star === i ? "chosen" : ""}">${"★".repeat(i)}</button>`).join("")}</div>
+    <p class="stats">生命 ${Math.round(u.hp * [0, 1, 1.75, 3.15][star])}　攻击 ${Math.round(u.atk * [0, 1, 1.75, 3.15][star])}　射程 ${u.range}</p>
+    <h3>普攻 · ${u.attack}</h3><p>${patterns[u.pattern]}<br>每三次普攻 · ${thirdHit[u.clan]}</p>
+    <h3>技能 · ${u.skill}</h3><p>${spells[u.effect]} · ${u.power}%</p>
+    <p class="ascend">${star === 3 ? "✦ 三星觉醒 · " : "三星解锁 · "}${ascension[u.cost]}　${awakening[u.cost]}</p>
+    <div class="halves"><button data-show="normal">演示普攻</button><button class="gold" data-show="cast">释放技能</button></div>
+  </section><div class="switcher"><button aria-label="上一个棋子" data-delta="-1">‹</button><span>棋子试演　${id + 1} / 60</span><button aria-label="下一个棋子" data-delta="1">›</button></div>
+  </div>`
 }
 function joinBox(code = "") {
   popup(
@@ -114,6 +186,7 @@ function joinBox(code = "") {
   $("#code").focus()
 }
 function roomScreen() {
+  world?.home()
   const { code, phase, seconds, me, players } = state
   const queue = phase === "queue"
   main.innerHTML = `<section class="panel room">
@@ -138,7 +211,7 @@ function wardrobe() {
   )
 }
 function description(u) {
-  return `${clans[u.clan]} · ${roles[u.role]} ｜ ${u.cost} 金<br>生命 ${u.hp} · 攻击 ${u.atk} · 距离 ${u.range}<br>${u.skill}（${u.mana} 法力）· ${spells[u.effect]}，基础倍率 ${u.power}%`
+  return `${clans[u.clan]} · ${roles[u.role]} ｜ ${u.cost} 金<br>生命 ${u.hp} · 攻击 ${u.atk} · 距离 ${u.range}<br>${u.skill}（${u.mana} 法力）· ${spells[u.effect]}，基础倍率 ${u.power}%<br>${u.attack} · ${patterns[u.pattern]}<br>每三次普攻 · ${thirdHit[u.clan]}<br>三星 · ${ascension[u.cost]}，${awakening[u.cost]}`
 }
 function atlas() {
   const list = units
@@ -155,7 +228,7 @@ function atlas() {
     `<div class="filters"><select id="trait" aria-label="学社与职业"><option value="all">全部学社与职业</option>${traits.map((t, i) => `<option value="${i}" ${String(i) === archiveFilter ? "selected" : ""}>${t}</option>`).join("")}</select>
  <select id="cost" aria-label="费用">${[0, 1, 2, 3, 4, 5].map((i) => `<option value="${i}" ${i === costFilter ? "selected" : ""}>${i ? i + " 费" : "全部费用"}</option>`).join("")}</select><small>${list.length} 名</small></div>
  ${archiveFilter !== "all" ? traitInfo(+archiveFilter) : ""}
- <div class="catalog">${list.map((u) => `<article style="--quality:${rarity[u.cost]}">${face(u.id)}<div><b>${u.name}</b><p>${description(u)}</p></div></article>`).join("") || "<p>没有符合条件的棋子</p>"}</div>`,
+ <div class="catalog">${list.map((u) => `<article style="--quality:${rarity[u.cost]}"><div>${face(u.id)}${world && state.phase === "home" ? '<button class="try-link" data-try="' + u.id + '">试演</button>' : ""}</div><div><b>${u.name}</b><p>${description(u)}</p></div></article>`).join("") || "<p>没有符合条件的棋子</p>"}</div>`,
     true,
   )
   $(".content").scrollTop = top
@@ -174,12 +247,13 @@ function story() {
 function guide() {
   popup(
     "学院手册",
-    `<h3>第一局怎么玩</h3><p>选单人练习，或与最多七人同场。快速匹配最多等 35 秒，空位由电脑补齐。好友房可按实际人数开局或补满八人。</p>
+    `<h3>第一局怎么玩</h3><p>${offline ? "点击单人练习，与七名电脑学员同场。刷新或关闭页面将结束当前对局。" : "选单人练习，或与最多七人同场。快速匹配最多等 35 秒，空位由电脑补齐。好友房可按实际人数开局或补满八人。"}</p>
  <p>点击商店棋子招募。阵容未满会自动上阵，之后进入下方备战席。点棋子再点格子换位，也能拖动。前排放守卫、斗士，后排放远程。准备好会锁定阵容。</p>
  <h3>升星、羁绊和经济</h3><p>三个同名同星棋子自动合成，最高三星。出售返还所有购入金币与装备。不同名字的同学社或职业棋子在场达到 2 / 4（学社还可到 6）时激活增益。图鉴可按羁绊筛选。</p>
  <p>每轮收入 6 金，存款每满 10 金多得 1 金，最多 5 金。每连续胜或负两轮再加 1 金，最多 3 金。每轮增长 2 经验，升级可上阵更多棋子。锁定商店只保留一轮。所有玩家共享卡池。</p>
  <h3>学院日程</h3><p>入学时全员投票决定本局钟声，得票最多的规则从第 2 轮起生效，平票随机。第 13 轮起奖励翻倍。第 1、5、9 轮是试炼，获得装备材料。点击材料再点棋子穿戴，两个材料自动合成，每人最多两件。第 2、6、10 轮选强化课。第 4、8、12、16 轮按低血量优先顺序选成装，每人 5 秒。</p>
- <h3>战斗与排名</h3><p>每次普攻积累 25 法力，满后下次施法。战斗至多 22 秒，超时按剩余总生命分胜负，平局双方扣血。单数玩家时会迎战一支镜像队，镜像的本尊不受影响。40 点生命耗尽即淘汰，可继续观战。断线后同一标签页可在 60 秒内重连。</p>
+ <h3>战斗与排名</h3><p>每次普攻通常积累 25 法力，专注型积累 31 法力，满后下次施法。战斗至多 22 秒，超时按剩余总生命分胜负，平局双方扣血。单数玩家时会迎战一支镜像队，镜像的本尊不受影响。40 点生命耗尽即淘汰，可继续观战。${offline ? "" : "断线后同一标签页可在 60 秒内重连。"}</p>
+ <h3>试演和镜头</h3><p>在大厅的棋子试演里，可切换星级和靶子数量，慢速观察普攻和技能。三维战场中，用滚轮缩放，拖动场景旋转，备战中可按右键拖动。点击顶部罗盘恢复视角。三星施法时，一费追击目标，二费获得护盾，三费追击另一名敌人，四费扩散到三人，五费对所有敌人追加伤害。</p>
  <h3>装备合成</h3>${items
    .slice(0, 4)
    .map(([name, s], i) =>
@@ -313,7 +387,7 @@ function context() {
     const f = state.fight
     const top = [...f.fighters].sort((a, b) => b.damage - a.damage)[0]
     const cast = f.events.find((e) => e.cast)
-    const actor = cast && f.fighters.find((u) => u.pos === cast.from)
+    const actor = cast && f.fighters.find((u) => u.key === cast.source)
     return `<span class="hint">${actor ? units[actor.id].name + " · " + units[actor.id].skill + "　" : ""}${top ? "最高伤害 " + units[top.id].name + " " + top.damage : ""}</span>`
   }
   return ""
@@ -325,6 +399,24 @@ function endscreen() {
  <h2>${safe(win.name)}</h2><p>你的名次　<b>第 ${p.rank} 名</b>　·　第 ${state.round} 回合</p>
  <div class="podium">${leaderboard()}</div>
  <button data-op="leave" class="gold">返回大厅</button></section>`
+}
+function battleDock(p, s) {
+  if (!s.fight || !world)
+    return `<div class="interlude">${p.rank ? "已淘汰 · 选择其他玩家继续观战" : s.phase === "prep" ? "等待其他玩家准备" : chapters[chapterAt(s.round)][1]}</div>`
+  const f = s.fight
+  const team = f.fighters
+    .filter((v) => v.side === f.side)
+    .sort((a, b) => b.damage - a.damage)
+  const max = Math.max(1, ...team.map((v) => v.damage))
+  return `<div class="damage-dock"><button data-op="report">${icon("duel", 18)} 战斗统计</button><div>${team
+    .slice(0, 5)
+    .map(
+      (u) =>
+        `<div class="dmg-row">${face(u.id)}<div>${units[u.id].name} <b>${u.damage}</b><div><i style="width:${(u.damage * 100) / max}%"></i></div></div></div>`,
+    )
+    .join(
+      "",
+    )}</div><span>${s.phase === "portal" ? "星门开启" : s.phase === "result" ? "本轮结算" : f.winner !== null ? "等待其他棋盘" : "自动战斗中"}</span></div>`
 }
 function game() {
   const s = state,
@@ -356,25 +448,28 @@ function game() {
  <section class="side left"><h3>羁绊</h3>${bonuses()}<h3>装备</h3>${inventory()}</section>
  <div class="center">
  <div class="duel"><span>${pet(who.pet)} ${safe(who.name)} <b>♥ ${who.hp}</b></span><small>VS</small><span>${enemy} ${opp && opp.seat !== -1 ? pet(s.players[opp.seat].pet) : ""}</span></div>
- <div class="arena">${grid()}${choicePanels()}</div>
- <div class="reserve">${bench()}</div>
+ <div class="arena">${world ? "" : grid()}${choicePanels()}</div>
+ <div class="reserve">${world ? "" : bench()}</div>
  <div class="ledger"><button data-op="rates" title="查看刷新概率">Lv.${who.level} <small>${who.level === 9 ? "满级" : s.exp + "/" + xp[who.level]}</small></button><b>${icon("coin", 17)}${s.gold}</b><small>上阵 ${field(s).length}/${who.level}</small>
  <span>${s.streak >= 0 ? "连胜" : "连败"} ${Math.abs(s.streak)}</span>${s.fight ? '<button data-op="report">战报</button>' : s.edict !== null ? '<button data-op="edict">' + edicts[s.edict][0] + "</button>" : ""}<button data-op="emotes">表情</button></div>
- <div class="details">${context()}</div>
+ <div class="details">${world && s.fight ? "" : context()}</div>
  </div>
  <section class="side right"><h3>排名 <small>· ${s.players.filter((x) => !x.rank).length} 人存活</small></h3><div class="ranking">${leaderboard()}</div>
  <small>${p.rank ? "点击头像观战" : "备战时可查看对手"}</small></section>
  </div>
- ${canPlay() ? shop() : `<div class="interlude">${p.rank ? "已淘汰 · 选择其他玩家继续观战" : phase === "prep" ? "等待其他玩家准备" : phase === "battle" && s.fight?.winner !== null ? "本场已结束，等待其他棋盘…" : chapters[chapter][1]}</div>`}
+ ${canPlay() ? shop() : battleDock(p, s)}
  </div>`
 }
 function render() {
   if (state.phase === "home") return home()
   if (["wait", "queue"].includes(state.phase)) return roomScreen()
   if (state.phase === "end") {
+    world?.home()
     main.innerHTML = endscreen()
     return
   }
+  world?.match(state, selected)
+  document.body.dataset.phase = state.phase
   const view = game()
   if (!main.querySelector(".match")) {
     main.innerHTML = view
@@ -478,13 +573,14 @@ function receive(data) {
   }
   if (changed && data.phase === "portal" && data.fight) {
     const who = data.players[data.watch]
-    ceremony(
-      "portal",
-      who.pet,
-      who.fx,
-      "星门开启",
-      "前往 " + safe(data.opponent.name),
-    )
+    if (!world)
+      ceremony(
+        "portal",
+        who.pet,
+        who.fx,
+        "星门开启",
+        "前往 " + safe(data.opponent.name),
+      )
     sound([262, 392, 523, 784], music)
   }
   if (
@@ -492,8 +588,9 @@ function receive(data) {
     data.fight &&
     data.fight.tick !== old.fight?.tick
   ) {
-    animateFight(data.fight, prev)
-    if (data.fight.events.some((e) => e.cast)) sound([622, 932], music)
+    if (!world) animateFight(data.fight, prev)
+    if (!world && data.fight.events.some((e) => e.cast))
+      sound([622, 932], music)
   }
   if (changed && data.phase === "result" && data.fight) {
     const f = data.fight,
@@ -513,17 +610,20 @@ function receive(data) {
           : won
             ? "回合胜利"
             : "回合落败"
-    ceremony(
-      won || knocked ? "ko" : "loss",
-      winner?.pet ?? 3,
-      winner?.fx ?? 2,
-      label,
-      knocked
-        ? safe(defeated.name) + " 离开赛场"
-        : won
-          ? "星光为你闪耀"
-          : "下一次，重新布阵",
-    )
+    if (world)
+      toast(label + (knocked ? " · " + defeated.name + " 离开赛场" : ""))
+    else
+      ceremony(
+        won || knocked ? "ko" : "loss",
+        winner?.pet ?? 3,
+        winner?.fx ?? 2,
+        label,
+        knocked
+          ? safe(defeated.name) + " 离开赛场"
+          : won
+            ? "星光为你闪耀"
+            : "下一次，重新布阵",
+      )
     sound(won ? [330, 440, 554, 659, 880] : [392, 330, 247], music)
   }
   if (changed && data.phase === "end")
@@ -534,6 +634,10 @@ function receive(data) {
     toast("投票结果 · " + edicts[data.edict][0] + "：" + edicts[data.edict][1])
 }
 function connect() {
+  if (offline) {
+    ws = createPracticeSocket(receive)
+    return
+  }
   ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/ws")
   const token = sessionStorage.match
   let first = true
@@ -600,7 +704,32 @@ document.addEventListener("click", async (e) => {
   if (!b || b.disabled) return
   const d = b.dataset,
     op = d.op
-  if (op !== "music") sound([d.buy != null ? 740 : 494], music)
+  if (op !== "music" && !d.show) sound([d.buy != null ? 740 : 494], music)
+  if (op === "revote") {
+    popup(
+      "钟声投票",
+      '<div class="revote">' +
+        edicts
+          .map(
+            ([n, d], i) =>
+              '<button data-vote="' + i + '">' + n + " · " + d + "</button>",
+          )
+          .join("") +
+        "</div>",
+    )
+    return
+  }
+  if (op === "trial" || d.try != null)
+    return trial(d.try != null ? +d.try : trialId)
+  if (op === "return") return home()
+  if (op === "targets") {
+    multiTarget = !multiTarget
+    return trial()
+  }
+  if (d.star) return trial(trialId, +d.star)
+  if (d.delta) return trial((trialId + 60 + Number(d.delta)) % 60)
+  if (d.show) return world.perform(d.show === "cast")
+  if (op === "resetView") return world?.resetCamera()
   if (op === "edit") {
     $("#name").select()
     return
@@ -633,6 +762,10 @@ document.addEventListener("click", async (e) => {
   }
   if (d.demo) {
     dialog.close()
+    if (world) {
+      world.audition(d.demo, avatar, style)
+      return toast(styles[style] + (d.demo === "ko" ? " · 击败" : " · 传送"))
+    }
     return ceremony(
       d.demo,
       avatar,
@@ -702,7 +835,7 @@ document.addEventListener("click", async (e) => {
   }
   for (const action of ["buy", "boon", "draft", "watch", "emote", "vote"]) {
     if (d[action] != null) {
-      if (action === "emote") dialog.close()
+      if (action === "emote" || action === "vote") dialog.close()
       selected = gear = null
       return send({ op: action, i: +d[action] })
     }
@@ -731,6 +864,8 @@ main.ondrop = (e) => {
 connect()
 
 function ballot() {
+  if (world && state.vote != null)
+    return `<button class="voted" data-op="revote">${icon("star", 15)} ${edicts[state.vote][0]} · 改票</button>`
   return `<div class="ballot"><b>第十三响 · 投票选择本局钟声</b><div>${edicts.map(([name, desc], i) => `<button data-vote="${i}" class="${state.vote === i ? "chosen" : ""}" ${canPlay() ? "" : "disabled"}>${state.vote === i ? "✓ " : ""}${name}<small>${desc}</small></button>`).join("")}</div></div>`
 }
 function report() {

@@ -7,12 +7,17 @@
     "test": "node --test",
     "dev:cloudflare": "wrangler dev --local",
     "deploy": "wrangler deploy",
-    "test:cloudflare": "node --test --test-name-pattern=Cloudflare test/game.test.js"
+    "test:cloudflare": "node --test --test-name-pattern=Cloudflare test/game.test.js",
+    "build": "node build.mjs",
+    "pretest:cloudflare": "npm run build",
+    "offline": "node offline.mjs"
   },
   "engines": {
     "node": ">=22.19.0"
   },
   "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0",
     "ws": "^8.23.2"
   },
   "devDependencies": {
